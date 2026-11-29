@@ -1,0 +1,29 @@
+# Smoke-test configuration on SYNTHETIC CIC-IDS2017-like data.
+# Never mix its outputs with the real run: all paths are separate.
+extends: config.yaml
+
+paths:
+  raw_dir: data/synthetic/raw
+  processed_dir: data/synthetic/processed
+  results_dir: results/synthetic
+  docs_dir: docs/generated/synthetic
+
+synthetic:
+  rows_per_day: 12000
+
+experiment:
+  sample_per_window: 3000
+
+anomaly:
+  grid_calib_size: 1500
+  fit_size: 6000
+
+clustering:
+  sample_per_window: 1000
+  agnes:
+    sample_size: 1500
+
+adaptive:
+  update:
+    min_buffer: 800
+    max_fit_size: 6000

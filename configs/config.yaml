@@ -1,0 +1,150 @@
+# =============================================================================
+# Adaptive Network Intrusion Detection - master configuration
+# Every parameter that influences a result lives here (reproducibility rule).
+# =============================================================================
+project:
+  name: adaptive-nids
+  seed: 42
+
+paths:
+  raw_dir: data/raw
+  processed_dir: data/processed
+  results_dir: results
+  docs_dir: docs/generated
+
+# ----------------------------------------------------------------------------
+# Raw data (CIC-IDS2017, "TrafficLabelling" / GeneratedLabelledFlows CSVs,
+# which contain Flow ID, IPs, Timestamp and Label).
+# ----------------------------------------------------------------------------
+data:
+  dataset: CIC-IDS2017
+  file_glob: "*.csv"
+  encoding: latin-1            # raw files are not clean UTF-8
+  max_rows_per_file: null      # set e.g. 50000 for quick development runs
+  label_column: Label
+  timestamp_column: Timestamp
+  flow_id_column: Flow ID
+  benign_label: BENIGN
+  # CIC-IDS2017 timestamps are day-first and carry no AM/PM: afternoon hours
+  # appear as 1..7. Hours strictly below this value are shifted by +12h.
+  pm_fix_before_hour: 8
+  min_rows_per_day_warning: 1000
+
+# Columns that are never model features
+identifier_columns: ["Flow ID", "Source IP", "Destination IP", "Source Port", "Timestamp"]
+# Columns kept out of the feature matrix because they are leakage-prone
+# (attacks target specific services, so the port nearly encodes the label).
+leakage_prone_columns: ["Destination Port"]
+
+preprocessing:
+  drop_duplicate_rows: true
+  max_nan_row_fraction: 0.5        # rows with more missing candidate values are dropped
+  corr_threshold: 0.95             # |Pearson| on reference window, log space
+  corr_sample_size: 100000
+  transform: signed_log1p          # signed_log1p | none
+  scaler: standard                 # standard | robust | minmax  (fit on reference window only)
+  float_dtype: float32
+
+# ----------------------------------------------------------------------------
+# Chronological windows
+#   fine window  (window_id)   : day_index * windows_per_day + half-day
+#   coarse window (window_name): early / middle / later, grouped by day index
+# ----------------------------------------------------------------------------
+windows:
+  strategy: weekday                # weekday | quantile
+  windows_per_day: 2               # AM / PM split at noon (weekday strategy)
+  n_fine_windows: 10               # used by the quantile strategy
+  day_groups:
+    early: [0, 1]                  # Monday, Tuesday
+    middle: [2, 3]                 # Wednesday, Thursday
+    later: [4]                     # Friday
+  # Reference (baseline) windows used to fit scalers, thresholds and drift
+  # references. Default = Monday (documented by the dataset authors as
+  # attack-free). This is an a-priori choice from the dataset documentation,
+  # NOT derived from labels.
+  reference_window_ids: [0, 1]
+
+# ----------------------------------------------------------------------------
+# Shared experiment sample (same rows for all members)
+# ----------------------------------------------------------------------------
+experiment:
+  sample_per_window: 10000
+  reference_roles:                 # split of the reference-window sample
+    fit: 0.50
+    calib: 0.25
+    holdout: 0.25
+
+# ----------------------------------------------------------------------------
+# Member 2 - distance based anomaly detection
+# ----------------------------------------------------------------------------
+anomaly:
+  metrics: [euclidean, manhattan]
+  knn_k_grid: [5, 10, 20, 50]
+  lof_n_grid: [10, 20, 35, 50]
+  grid_calib_size: 3000
+  stability_rho: 0.99              # label-free rule: smallest k whose scores
+                                   # correlate >= rho with the next k in the grid
+  threshold:
+    mode: reference_percentile
+    percentile: 99.0               # predeclared, applied to reference-calibration scores
+  fit_size: 20000
+  n_jobs: -1
+
+# ----------------------------------------------------------------------------
+# Member 3 - clustering and association rules
+# ----------------------------------------------------------------------------
+clustering:
+  max_features: 15
+  feature_corr_threshold: 0.9
+  sample_per_window: 3000
+  sensitivity_sample_size: 6000   # DBSCAN grid runs on a subsample of the clustering sample
+  dbscan:
+    metric: euclidean
+    min_samples: null              # null -> 2 * n_features (Sander et al.)
+    eps_grid_factors: [0.6, 0.8, 1.0, 1.25, 1.5]
+    min_samples_grid: [10, 20, 30, 50]
+  agnes:
+    sample_size: 3000
+    linkages: [ward, average, complete, single]
+    k_range: [2, 12]
+    max_largest_cluster_share: 0.90   # reject chaining solutions (one giant cluster)
+
+association_rules:
+  max_features: 12
+  n_bins: 3
+  algorithm: apriori               # apriori | fpgrowth  (apriori: measured 300x faster than fpgrowth with mlxtend 0.23.4, see docs/methodology.md)
+  min_support: 0.05
+  min_confidence: 0.70
+  min_lift: 1.20
+  max_len: 3
+  single_item_consequent: true
+  top_rules_exported: 500
+  redundancy_epsilon: 0.01
+
+# ----------------------------------------------------------------------------
+# Member 4 - drift monitoring and adaptation
+# ----------------------------------------------------------------------------
+drift:
+  n_bins: 10
+  psi_warn: 0.10                   # conventional PSI levels
+  psi_major: 0.25
+  ks_effect: 0.20                  # KS statistic D considered a material shift
+  js_major: 0.10                   # JS divergence (base 2) considered material
+  warn_feature_share: 0.15
+  trigger_feature_share: 0.30
+  persistence: 2                   # consecutive windows needed to confirm drift
+
+adaptive:
+  detector: knn                    # knn | lof
+  metric: euclidean
+  k: null                          # null -> k selected by the label-free grid
+  update:
+    min_buffer: 1500               # accepted (predicted-normal) rows needed
+    max_flag_rate: 0.20            # HOLD if window flag rate is above (attack burst / poisoning risk)
+    cooldown_windows: 2
+    anchor_fraction: 0.5           # share of the new fit set kept from the reference
+    max_fit_size: 20000
+    threshold_ratio_max: 2.0       # rollback if new/old threshold outside [1/r, r]
+    anchor_fpr_factor: 3.0         # rollback if flagged rate on reference calibration rows
+                                   # exceeds factor * (1 - percentile/100)
+    probation_ratio_max: 3.0       # rollback if the new model flags > ratio * old model on the next window
