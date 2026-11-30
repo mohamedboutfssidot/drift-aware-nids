@@ -1,4 +1,4 @@
-# Adaptive Network Intrusion Detection under Concept Drift
+# Adaptive Network Intrusion Detection Using Unsupervised Data Mining
 
 Advanced Data Mining project - **CIC-IDS2017**, k-NN / LOF, DBSCAN / AGNES, association rules, drift
 detection and a guarded static-vs-adaptive pipeline.
