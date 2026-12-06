@@ -115,6 +115,7 @@ In the sidebar, choose **"Données réelles (configs/config.yaml)"** in the list
 | `python nids.py smoke` | full chain on synthetic data, separate folders |
 | `python nids.py pipeline` | the six stages on real data |
 | `python nids.py stage drift` | one stage only: `preprocess anomaly clustering rules drift summary` |
+| `python nids.py compare [clustering\|rules]` | algorithm and parameter comparison (member 3): `results/metrics/clustering_algorithm_*.csv`, `rules_*.csv` |
 | `python nids.py dashboard` | Streamlit dashboard |
 | `python nids.py notebooks [--execute]` | regenerate (and run) the 7 notebooks |
 | `python nids.py test` | the 39 tests |
