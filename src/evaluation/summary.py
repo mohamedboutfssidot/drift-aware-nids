@@ -40,6 +40,16 @@ def build_summary(cfg: dict) -> Path:
     if r is not None:
         out += [f"\n## Association rules: {len(r)} exported (top 10 by lift)\n",
                 _md(r.head(10), ["antecedent", "consequent", "support", "confidence", "lift"])]
+    e = _read(cfg, "tables", "association_rules_emerging.csv")
+    if e is not None and len(e):
+        out += [f"\n## Emerging rules (over-represented among flagged flows): {len(e)} exported (top 10 by growth rate)\n",
+        _md(e.head(10), ["antecedent", "consequent", "support_flagged", "support_all", "growth_rate", "lift"])]  
+    ph = _read(cfg, "tables", "association_rules_posthoc.csv")
+    if ph is not None and "ranking" in ph.columns:
+        agg = ph.groupby("ranking").agg(n_rules=("lift", "size"), mean_posthoc_attack_rate=("posthoc_attack_rate", "mean"),
+                                     baseline_attack_rate=("baseline_attack_rate", "first")).reset_index()
+        out += ["\n## Rules, post-hoc attack rate (top 50 per ranking, labels used only after export)\n",
+                _md(agg, ["ranking", "n_rules", "mean_posthoc_attack_rate", "baseline_attack_rate"])]    
     s = _read(cfg, "metrics", "static_vs_adaptive_overall.csv")
     if s is not None:
         out += ["\n## Static vs adaptive (later windows)\n", _md(s, ["variant", "recall", "precision", "f1", "fpr", "pr_auc"])]

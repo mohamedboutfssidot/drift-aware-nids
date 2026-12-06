@@ -20,7 +20,7 @@ data:
   dataset: CIC-IDS2017
   file_glob: "*.csv"
   encoding: latin-1            # raw files are not clean UTF-8
-  max_rows_per_file: null      # set e.g. 50000 for quick development runs
+  max_rows_per_file: null     # set e.g. 50000 for quick development runs
   label_column: Label
   timestamp_column: Timestamp
   flow_id_column: Flow ID
@@ -79,8 +79,8 @@ experiment:
 # ----------------------------------------------------------------------------
 anomaly:
   metrics: [euclidean, manhattan]
-  knn_k_grid: [5, 10, 20, 50]
-  lof_n_grid: [10, 20, 35, 50]
+  knn_k_grid: [5, 10, 20, 50 , 100 , 200]
+  lof_n_grid: [10, 20, 35, 50 , 100 , 200]
   grid_calib_size: 3000
   stability_rho: 0.99              # label-free rule: smallest k whose scores
                                    # correlate >= rho with the next k in the grid
@@ -101,12 +101,12 @@ clustering:
   dbscan:
     metric: euclidean
     min_samples: null              # null -> 2 * n_features (Sander et al.)
-    eps_grid_factors: [0.6, 0.8, 1.0, 1.25, 1.5]
-    min_samples_grid: [10, 20, 30, 50]
+    eps_grid_factors: [0.3, 0.4, 0.5, 0.6, 0.8, 1.0, 1.25, 1.5]
+    min_samples_grid: [10, 20, 30, 50, 100]
   agnes:
     sample_size: 3000
     linkages: [ward, average, complete, single]
-    k_range: [2, 12]
+    k_range: [2, 20]
     max_largest_cluster_share: 0.90   # reject chaining solutions (one giant cluster)
 
 association_rules:
@@ -120,6 +120,7 @@ association_rules:
   single_item_consequent: true
   top_rules_exported: 500
   redundancy_epsilon: 0.01
+  emerging_growth_min: 1.5         # règle « émergente » si son support est >= 1,5x plus haut parmi les flux signalés (sans étiquettes)
 
 # ----------------------------------------------------------------------------
 # Member 4 - drift monitoring and adaptation

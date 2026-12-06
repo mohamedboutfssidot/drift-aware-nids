@@ -52,7 +52,7 @@ def check() -> int:
 
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("command", choices=["smoke", "pipeline", "stage", "test", "notebooks", "dashboard", "check"])
+    ap.add_argument("command", choices=["smoke", "pipeline", "stage", "test", "notebooks", "dashboard", "check", "compare"]) 
     ap.add_argument("name", nargs="?", help="stage name for `stage`")
     ap.add_argument("--config", default=None)
     ap.add_argument("--execute", action="store_true")
@@ -69,6 +69,10 @@ def main() -> int:
         if a.name not in STAGES:
             ap.error(f"stage must be one of {STAGES}")
         return run([PY, "scripts/run_pipeline.py", "--config", a.config or "configs/config.yaml", "--stage", a.name])
+    if a.command == "compare":
+        extra = ["--only", a.name] if a.name in ("clustering", "rules") else []
+        return run([PY, "scripts/compare_algorithms.py", "--config", a.config or "configs/config.yaml"] + extra)
+    
     if a.command == "test":
         return run([PY, "-m", "pytest", "-q"])
     if a.command == "notebooks":

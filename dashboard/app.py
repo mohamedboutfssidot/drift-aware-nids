@@ -172,6 +172,25 @@ if page == "Vue d'ensemble":
             st.caption(f"F1 {best['f1']:.3f} · écart de F1 entre variantes : {spread:.3f}. " + ("Écart faible : ne pas conclure à un gain." if spread < 0.03 else "Vérifier fenêtre par fenêtre."))
         else:
             need("drift", "statique vs adaptatif")
+    sens = csv(cfg, "metrics", "rules_parameter_sensitivity.csv")
+    csel = csv(cfg, "metrics", "clustering_algorithm_selection.csv")
+    if sens is not None or csel is not None:
+        st.subheader("Justification des choix (comparaisons d'algorithmes et de paramètres)")
+        a, b = st.columns(2)
+        with a:
+            if csel is not None:
+                score = "covered_silhouette" if "covered_silhouette" in csel else "silhouette"
+                nf = 15 if 15 in set(csel["n_features"]) else int(csel["n_features"].iloc[0])
+                t = csel[csel["n_features"] == nf].dropna(subset=[score]).sort_values(score, ascending=False)
+                st.metric("Clustering : meilleur score", t.iloc[0]["algorithm"])
+                st.caption(f"{len(t)} algorithmes comparés ({nf} variables). Plus stable : {t.sort_values('stability_ari', ascending=False).iloc[0]['algorithm']} "
+                           f"(ARI {t['stability_ari'].max():.2f}). Détail : page Clustering, onglet « Comparaison d'algorithmes ».")
+        with b:
+            if sens is not None and "enrichment_emerging" in sens and sens["enrichment_emerging"].notna().any():
+                e = sens["enrichment_emerging"].dropna()
+                st.metric("Règles : enrichissement médian", f"{e.median():.2f}")
+                st.caption(f"{len(sens)} combinaisons de seuils testées, {(e > 1).mean():.0%} au-dessus de 1 (1 = pas mieux que le hasard). "
+                           "Détail : page Règles d'association, onglet « Sensibilité des seuils ».")
     summ = Path(cfg["paths"]["results_dir"]) / "summary.md"
     if summ.exists():
         with st.expander("Résumé automatique (summary.md)"):
@@ -260,7 +279,7 @@ elif page == "Clustering":
     c[1].metric("min_samples", p["dbscan"]["min_samples"])
     c[2].metric("Clusters DBSCAN", p["dbscan"]["n_clusters"])
     c[3].metric("Bruit DBSCAN", f"{p['dbscan']['noise_share']:.1%}")
-    tabs = st.tabs(["DBSCAN", "AGNES", "Profils des clusters", "Comparaison avec les labels"])
+    tabs = st.tabs(["DBSCAN", "AGNES", "Profils des clusters", "Comparaison avec les labels", "Comparaison d'algorithmes"])
     with tabs[0]:
         a, b = st.columns(2)
         with a:
@@ -292,6 +311,42 @@ elif page == "Clustering":
         if s is not None:
             st.dataframe(s.round(3), hide_index=True)
             st.caption("Calculé après coup avec les labels. Un NMI/ARI faible est normal : les clusters décrivent un comportement, pas une intention.")
+    with tabs[4]:
+        sel = csv(cfg, "metrics", "clustering_algorithm_selection.csv")
+        if sel is None:
+            st.info("Pas encore de comparaison d'algorithmes. Lancez : `python nids.py compare clustering`.")
+        else:
+            score = "covered_silhouette" if "covered_silhouette" in sel else "silhouette"
+            st.markdown(
+                "Tous les algorithmes sont testés sur le **même échantillon**, avec plusieurs valeurs de paramètres, "
+                "et choisis par une règle fixée à l'avance et **sans labels** : une configuration est valide si elle a au moins 2 clusters, "
+                "un plus gros cluster sous 90 % et au plus 30 % de bruit ; on garde la plus haute **silhouette pondérée par la couverture** "
+                "(silhouette × part de flux non bruités). La **stabilité** est l'accord (ARI) entre deux clusterings sur des sous-échantillons différents.")
+            nfs = sorted(sel["n_features"].unique())
+            nf = st.radio("Nombre de variables", nfs, index=nfs.index(15) if 15 in nfs else 0, horizontal=True)
+            t = sel[sel["n_features"] == nf].copy()
+            cols = [c for c in ["algorithm", "params", "n_clusters", "noise_share", "largest_cluster_share", "silhouette", "covered_silhouette",
+                                "davies_bouldin", "stability_ari", "n_valid", "n_tested"] if c in t]
+            st.dataframe(t[cols].round(3), hide_index=True)
+            tt = t.dropna(subset=[score])
+            if len(tt):
+                grouped_bars(tt, "algorithm", [score, "stability_ari"], f"Score et stabilité par algorithme ({nf} variables)")
+            st.caption("Des écarts de score inférieurs à environ 0,03 ne permettent pas de désigner un gagnant. Les meilleures configurations étant souvent au bord "
+                       "des grilles, le score croît avec la finesse du découpage : le trafic n'a pas de nombre de groupes naturel.")
+            show_fig(cfg, "clustering_algorithm_comparison.png")
+            with st.expander("Après coup (avec les labels, jamais utilisés pour choisir)"):
+                pc = [c for c in ["algorithm", "posthoc_nmi_family", "posthoc_ari_family", "posthoc_weighted_purity", "posthoc_purity_baseline",
+                                  "posthoc_attack_rate_in_noise"] if c in t]
+                st.dataframe(t[pc].round(3), hide_index=True)
+                st.caption("La pureté est à comparer à sa valeur de référence (prédire toujours « normal »). Plus de clusters donne mécaniquement plus de pureté.")
+            grid = csv(cfg, "metrics", "clustering_algorithm_grid.csv")
+            if grid is not None:
+                with st.expander("Toutes les configurations testées"):
+                    algo = st.selectbox("Algorithme", sorted(grid["algorithm"].unique()), key="cmp_algo")
+                    g = grid[(grid["algorithm"] == algo) & (grid["n_features"] == nf)]
+                    gc = [c for c in ["params", "n_clusters", "noise_share", "largest_cluster_share", "silhouette", "covered_silhouette", "davies_bouldin",
+                                      "calinski_harabasz", "valid", "seconds"] if c in g]
+                    st.dataframe(g[gc].round(3), hide_index=True)
 
 elif page == "Règles d'association":
     st.title("Règles d'association")
@@ -302,21 +357,95 @@ elif page == "Règles d'association":
     if r.empty:
         st.warning("Aucune règle ne passe les filtres. Baissez `min_support` ou `min_lift` dans configs/config.yaml.")
         st.stop()
-    a, b, c = st.columns(3)
-    min_lift = a.slider("Lift minimum", 1.0, float(max(2.0, r["lift"].max())), 1.2, 0.05)
-    min_conf = b.slider("Confiance minimum", 0.5, 1.0, 0.7, 0.01)
-    min_sup = c.slider("Support minimum", 0.0, float(r["support"].max()), 0.0, 0.01)
-    f = r[(r["lift"] >= min_lift) & (r["confidence"] >= min_conf) & (r["support"] >= min_sup)]
-    st.write(f"**{len(f)}** règles sur {len(r)}")
-    cols = [x for x in ["antecedent", "consequent", "support", "confidence", "lift", "growth_rate"] if x in f]
-    st.dataframe(f[cols].round(3), hide_index=True)
-    if len(f):
-        st.scatter_chart(f, x="support", y="confidence", size="lift", color="lift")
-    post = csv(cfg, "tables", "association_rules_posthoc.csv")
-    if post is not None:
-        with st.expander("Après coup : part d'attaques parmi les flux qui vérifient chaque règle"):
-            st.dataframe(post.round(3), hide_index=True)
-    st.caption("`growth_rate` > 1 : la combinaison est sur-représentée parmi les flux signalés par le détecteur. Une règle décrit une co-occurrence, pas une cause.")
+    tabs = st.tabs(["Règles (classées par lift)", "Règles émergentes", "Contrôle après coup", "Sensibilité des seuils", "Apriori et FP-Growth"])
+    with tabs[0]:
+        a, b, c = st.columns(3)
+        min_lift = a.slider("Lift minimum", 1.0, float(max(2.0, r["lift"].max())), 1.2, 0.05)
+        min_conf = b.slider("Confiance minimum", 0.5, 1.0, 0.7, 0.01)
+        min_sup = c.slider("Support minimum", 0.0, float(r["support"].max()), 0.0, 0.01)
+        f = r[(r["lift"] >= min_lift) & (r["confidence"] >= min_conf) & (r["support"] >= min_sup)]
+        st.write(f"**{len(f)}** règles sur {len(r)}")
+        cols = [x for x in ["antecedent", "consequent", "support", "confidence", "lift", "growth_rate"] if x in f]
+        st.dataframe(f[cols].round(3), hide_index=True)
+        if len(f):
+            st.scatter_chart(f, x="support", y="confidence", size="lift", color="lift")
+        st.caption("Attention : les règles de plus fort lift décrivent souvent du trafic normal (voir « Contrôle après coup »). Une règle décrit une co-occurrence, pas une cause.")
+    with tabs[1]:
+        em = csv(cfg, "tables", "association_rules_emerging.csv")
+        if em is None:
+            st.info("Pas encore de règles émergentes. Relancez : `python nids.py stage rules` (après l'étape `anomaly`).")
+        elif em.empty:
+            st.warning("Aucune règle n'est sur-représentée parmi les flux signalés (growth_rate sous le seuil `emerging_growth_min`).")
+        else:
+            st.markdown("Une règle est **émergente** si sa combinaison est au moins `emerging_growth_min` fois plus fréquente parmi les flux "
+                        "signalés par le détecteur que sur l'ensemble des flux (`growth_rate`). Ce critère n'utilise aucun label.")
+            st.write(f"**{len(em)}** règles émergentes")
+            cols = [x for x in ["antecedent", "consequent", "support_flagged", "support_all", "growth_rate", "confidence", "lift"] if x in em]
+            st.dataframe(em[cols].round(3), hide_index=True)
+            st.caption("Ces règles décrivent ce que le détecteur trouve inhabituel, pas forcément des attaques : voir « Contrôle après coup ».")
+    with tabs[2]:
+        post = csv(cfg, "tables", "association_rules_posthoc.csv")
+        if post is None:
+            st.info("Pas de contrôle après coup. Lancez : `python nids.py stage rules`.")
+        else:
+            st.markdown("Calculé **après coup avec les labels** (jamais utilisés pour choisir les règles) : part d'attaques parmi les flux qui vérifient chaque règle, "
+                        "comparée à la part d'attaques sur l'ensemble des flux.")
+            if "ranking" in post:
+                base = float(post["baseline_attack_rate"].iloc[0])
+                agg = post.groupby("ranking").agg(regles=("lift", "size"), taux_attaque_moyen=("posthoc_attack_rate", "mean")).reset_index()
+                agg["rapport_a_la_base"] = agg["taux_attaque_moyen"] / base if base > 0 else np.nan
+                c = st.columns(len(agg) + 1)
+                c[0].metric("Part d'attaques (base)", f"{base:.1%}")
+                for col, (_, row) in zip(c[1:], agg.iterrows()):
+                    col.metric(f"Règles classées par {row['ranking']}", f"{row['taux_attaque_moyen']:.1%}")
+                    col.caption(f"{int(row['regles'])} règles · {row['rapport_a_la_base']:.2f} × la base")
+                grouped_bars(agg.assign(base=base), "ranking", ["taux_attaque_moyen", "base"], "Taux d'attaque moyen selon le classement des règles",
+                             ylim=(0, max(0.3, float(agg["taux_attaque_moyen"].max()) * 1.2)))
+                pick = st.radio("Détail pour le classement", sorted(post["ranking"].unique()), horizontal=True)
+                st.dataframe(post[post["ranking"] == pick].round(3), hide_index=True)
+            else:
+                st.dataframe(post.round(3), hide_index=True)
+            st.caption("Un taux inférieur à la base signifie que la règle décrit surtout du trafic normal.")
+    with tabs[3]:
+        sens = csv(cfg, "metrics", "rules_parameter_sensitivity.csv")
+        if sens is None:
+            st.info("Pas encore d'analyse de sensibilité. Lancez : `python nids.py compare rules`.")
+        else:
+            st.markdown("La conclusion dépend-elle des seuils choisis ? Pour chaque combinaison, **enrichissement** = taux d'attaque des règles émergentes / taux d'attaque de base "
+                        "(1 = pas mieux que le hasard).")
+            if "enrichment_emerging" in sens and sens["enrichment_emerging"].notna().any():
+                e = sens["enrichment_emerging"].dropna()
+                c = st.columns(4)
+                c[0].metric("Combinaisons testées", len(sens))
+                c[1].metric("Enrichissement médian", f"{e.median():.2f}")
+                c[2].metric("Min / max", f"{e.min():.2f} / {e.max():.2f}")
+                c[3].metric("Part au-dessus de 1", f"{(e > 1).mean():.0%}")
+                var = st.selectbox("Effet d'un paramètre (médiane sur les autres)", ["n_bins", "min_support", "min_confidence", "min_lift", "max_len"])
+                agg = sens.groupby(var).agg(regles_median=("n_rules", "median"), emergentes_median=("n_emerging", "median"),
+                                            enrichissement_median=("enrichment_emerging", "median")).round(3)
+                agg.index = agg.index.astype(str)
+                st.dataframe(agg)
+                st.bar_chart(agg["enrichissement_median"])
+                default_row = sens[sens["is_default"]] if "is_default" in sens else sens.iloc[0:0]
+                if len(default_row):
+                    st.markdown("**Combinaison par défaut (celle du pipeline)**")
+                    st.dataframe(default_row.round(3), hide_index=True)
+            with st.expander("Toutes les combinaisons"):
+                st.dataframe(sens.round(3), hide_index=True)
+            st.caption("Plus de tranches ou un support plus élevé donnent moins de règles ; `max_len` plus grand donne des règles plus longues, donc moins lisibles.")
+    with tabs[4]:
+        eq = csv(cfg, "metrics", "rules_algorithm_equivalence.csv")
+        if eq is None:
+            st.info("Pas encore de comparaison. Lancez : `python nids.py compare rules`.")
+        else:
+            st.dataframe(eq.round(3), hide_index=True)
+            same = bool(eq["same_itemsets_as_apriori"].all()) if "same_itemsets_as_apriori" in eq else None
+            if same:
+                srt = eq.sort_values("seconds")
+                st.success(f"Itemsets identiques : les deux algorithmes sont exacts, le choix ne porte que sur la vitesse. Le plus rapide ici : {srt.iloc[0]['algorithm']} "
+                           f"(l'autre est {srt.iloc[-1]['seconds'] / max(float(srt.iloc[0]['seconds']), 1e-9):.0f} fois plus lent).")
+            elif same is False:
+                st.error("Les itemsets diffèrent : à investiguer avant de conclure.")
 
 elif page == "Dérive":
     st.title("Détection de dérive")
