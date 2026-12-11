@@ -1,0 +1,41 @@
+{
+  "stage": "drift_adaptive",
+  "created_utc": "2026-12-11T21:53:07+00:00",
+  "seed": 42,
+  "config_file": "C:\\Users\\MOHAMED\\Desktop\\Data Mining\\adaptive-nids\\configs\\config.yaml",
+  "software": {
+    "python": "3.10.8",
+    "platform": "Windows-10-10.0.19045-SP0",
+    "numpy": "2.2.6",
+    "pandas": "2.3.3",
+    "scipy": "1.15.3",
+    "sklearn": "1.7.2",
+    "pyarrow": "25.0.1",
+    "mlxtend": "0.23.4",
+    "matplotlib": "3.10.9",
+    "yaml": "6.0.4"
+  },
+  "params": {
+    "detector": "knn",
+    "metric": "euclidean",
+    "k": 200,
+    "n_bins": 10,
+    "psi_warn": 0.1,
+    "psi_major": 0.25,
+    "ks_effect": 0.2,
+    "js_major": 0.1,
+    "warn_feature_share": 0.15,
+    "trigger_feature_share": 0.3,
+    "persistence": 2,
+    "update": {
+      "min_buffer": 1500,
+      "max_flag_rate": 0.2,
+      "cooldown_windows": 2,
+      "anchor_fraction": 0.5,
+      "max_fit_size": 20000,
+      "threshold_ratio_max": 2.0,
+      "anchor_fpr_factor": 3.0,
+      "probation_ratio_max": 3.0
+    }
+  }
+}

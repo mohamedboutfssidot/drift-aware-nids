@@ -1,0 +1,54 @@
+{
+  "stage": "anomaly_detection",
+  "created_utc": "2026-12-11T21:46:16+00:00",
+  "seed": 42,
+  "config_file": "C:\\Users\\MOHAMED\\Desktop\\Data Mining\\adaptive-nids\\configs\\config.yaml",
+  "software": {
+    "python": "3.10.8",
+    "platform": "Windows-10-10.0.19045-SP0",
+    "numpy": "2.2.6",
+    "pandas": "2.3.3",
+    "scipy": "1.15.3",
+    "sklearn": "1.7.2",
+    "pyarrow": "25.0.1",
+    "mlxtend": "0.23.4",
+    "matplotlib": "3.10.9",
+    "yaml": "6.0.4"
+  },
+  "params": {
+    "selected": {
+      "knn_euclidean": 200,
+      "lof_euclidean": 200,
+      "knn_manhattan": 200,
+      "lof_manhattan": 200
+    },
+    "metrics": [
+      "euclidean",
+      "manhattan"
+    ],
+    "knn_k_grid": [
+      5,
+      10,
+      20,
+      50,
+      100,
+      200
+    ],
+    "lof_n_grid": [
+      10,
+      20,
+      35,
+      50,
+      100,
+      200
+    ],
+    "grid_calib_size": 3000,
+    "stability_rho": 0.99,
+    "threshold": {
+      "mode": "reference_percentile",
+      "percentile": 99.0
+    },
+    "fit_size": 20000,
+    "n_jobs": -1
+  }
+}

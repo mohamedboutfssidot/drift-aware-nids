@@ -1,0 +1,40 @@
+feature,group,representative
+FIN Flag Count,1,True
+min_seg_size_forward,2,True
+Fwd IAT Min,3,True
+Bwd IAT Min,4,True
+Bwd Packets/s,5,True
+Down/Up Ratio,6,True
+Protocol,7,False
+Fwd Packet Length Min,7,True
+Bwd Packet Length Min,7,False
+Init_Win_bytes_forward,7,False
+Init_Win_bytes_backward,7,False
+Flow Bytes/s,8,True
+Total Length of Fwd Packets,9,False
+Total Length of Bwd Packets,9,False
+Fwd Packet Length Mean,9,False
+Packet Length Mean,9,True
+Packet Length Std,9,False
+ACK Flag Count,9,False
+Flow Duration,10,False
+Total Fwd Packets,10,False
+Total Backward Packets,10,False
+Fwd Packet Length Std,10,False
+Bwd Packet Length Std,10,False
+Flow IAT Std,10,False
+Fwd IAT Total,10,False
+Fwd IAT Std,10,False
+Bwd IAT Total,10,False
+Bwd IAT Std,10,True
+Fwd Header Length,10,False
+Bwd Header Length,10,False
+PSH Flag Count,10,False
+act_data_pkt_fwd,10,False
+Active Mean,10,False
+Active Std,10,False
+URG Flag Count,11,True
+Flow IAT Min,12,True
+Fwd PSH Flags,13,True
+Fwd URG Flags,14,True
+RST Flag Count,15,True

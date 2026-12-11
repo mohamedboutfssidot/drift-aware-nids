@@ -1,0 +1,51 @@
+{
+  "stage": "association_rules",
+  "created_utc": "2026-12-11T21:49:28+00:00",
+  "seed": 42,
+  "config_file": "C:\\Users\\MOHAMED\\Desktop\\Data Mining\\adaptive-nids\\configs\\config.yaml",
+  "software": {
+    "python": "3.10.8",
+    "platform": "Windows-10-10.0.19045-SP0",
+    "numpy": "2.2.6",
+    "pandas": "2.3.3",
+    "scipy": "1.15.3",
+    "sklearn": "1.7.2",
+    "pyarrow": "25.0.1",
+    "mlxtend": "0.23.4",
+    "matplotlib": "3.10.9",
+    "yaml": "6.0.4"
+  },
+  "params": {
+    "max_features": 12,
+    "n_bins": 3,
+    "algorithm": "apriori",
+    "min_support": 0.05,
+    "min_confidence": 0.7,
+    "min_lift": 1.2,
+    "max_len": 3,
+    "single_item_consequent": true,
+    "top_rules_exported": 500,
+    "redundancy_epsilon": 0.01,
+    "emerging_growth_min": 1.5,
+    "features": [
+      "FIN Flag Count",
+      "min_seg_size_forward",
+      "Fwd IAT Min",
+      "Bwd Packets/s",
+      "Fwd Packet Length Min",
+      "Flow Bytes/s",
+      "Bwd IAT Total",
+      "URG Flag Count",
+      "Flow IAT Min",
+      "Fwd PSH Flags",
+      "Fwd URG Flags",
+      "RST Flag Count"
+    ],
+    "n_transactions": 100000,
+    "n_items": 31,
+    "n_rules_raw": 1615,
+    "n_rules_kept": 181,
+    "n_rules_emerging": 42,
+    "flag_source": "knn_euclidean_k200"
+  }
+}

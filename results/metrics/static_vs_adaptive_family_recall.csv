@@ -1,0 +1,22 @@
+variant,label_family,n_attack,recall
+adaptive_drift,Bot,86,0.0
+adaptive_drift,Brute Force,601,0.0
+adaptive_drift,DDoS,2466,0.0
+adaptive_drift,DoS,5682,0.2238648363252376
+adaptive_drift,Infiltration,2,0.0
+adaptive_drift,PortScan,3042,0.001643655489809336
+adaptive_drift,Web Attack,174,0.0
+adaptive_periodic,Bot,86,0.0
+adaptive_periodic,Brute Force,601,0.0
+adaptive_periodic,DDoS,2466,0.0
+adaptive_periodic,DoS,5682,0.22650475184794086
+adaptive_periodic,Infiltration,2,1.0
+adaptive_periodic,PortScan,3042,0.001643655489809336
+adaptive_periodic,Web Attack,174,0.0
+static,Bot,86,0.0
+static,Brute Force,601,0.0
+static,DDoS,2466,0.0
+static,DoS,5682,0.2238648363252376
+static,Infiltration,2,0.0
+static,PortScan,3042,0.001643655489809336
+static,Web Attack,174,0.0

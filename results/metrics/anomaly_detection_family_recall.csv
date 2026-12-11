@@ -1,0 +1,29 @@
+method,label_family,n_attack,recall
+knn_euclidean_k200,Bot,86,0.0
+knn_euclidean_k200,Brute Force,601,0.0
+knn_euclidean_k200,DDoS,2466,0.0
+knn_euclidean_k200,DoS,5682,0.2238648363252376
+knn_euclidean_k200,Infiltration,2,0.0
+knn_euclidean_k200,PortScan,3042,0.001643655489809336
+knn_euclidean_k200,Web Attack,174,0.0
+knn_manhattan_k200,Bot,86,0.011627906976744186
+knn_manhattan_k200,Brute Force,601,0.0
+knn_manhattan_k200,DDoS,2466,0.0
+knn_manhattan_k200,DoS,5682,0.0723336853220697
+knn_manhattan_k200,Infiltration,2,0.0
+knn_manhattan_k200,PortScan,3042,0.001643655489809336
+knn_manhattan_k200,Web Attack,174,0.0
+lof_euclidean_k200,Bot,86,0.0
+lof_euclidean_k200,Brute Force,601,0.0
+lof_euclidean_k200,DDoS,2466,0.0
+lof_euclidean_k200,DoS,5682,0.0026399155227032735
+lof_euclidean_k200,Infiltration,2,0.0
+lof_euclidean_k200,PortScan,3042,0.49243918474687703
+lof_euclidean_k200,Web Attack,174,0.0
+lof_manhattan_k200,Bot,86,0.0
+lof_manhattan_k200,Brute Force,601,0.0
+lof_manhattan_k200,DDoS,2466,0.00040551500405515005
+lof_manhattan_k200,DoS,5682,0.005807814149947202
+lof_manhattan_k200,Infiltration,2,0.0
+lof_manhattan_k200,PortScan,3042,0.7435897435897436
+lof_manhattan_k200,Web Attack,174,0.0

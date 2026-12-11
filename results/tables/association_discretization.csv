@@ -1,0 +1,13 @@
+feature,edges,bins
+FIN Flag Count,[-0.1533],"['low', 'high']"
+min_seg_size_forward,"[-0.8081, 0.7663]","['low', 'mid', 'high']"
+Fwd IAT Min,"[-0.5543, -0.317]","['low', 'mid', 'high']"
+Bwd Packets/s,"[-0.796, 0.057]","['low', 'mid', 'high']"
+Fwd Packet Length Min,"[-1.1136, 0.9378]","['low', 'mid', 'high']"
+Flow Bytes/s,"[-0.3151, 0.3507]","['low', 'mid', 'high']"
+Bwd IAT Total,"[-0.7172, -0.12]","['low', 'mid', 'high']"
+URG Flag Count,[-0.3692],"['low', 'high']"
+Flow IAT Min,"[-0.6172, 0.0543]","['low', 'mid', 'high']"
+Fwd PSH Flags,[-0.2618],"['low', 'high']"
+Fwd URG Flags,[0.0],"['low', 'high']"
+RST Flag Count,[-0.0117],"['low', 'high']"

@@ -1,0 +1,40 @@
+,mean,std,min,50%,max,dtype
+Protocol,0.0,1.0,-4.988,-0.848,1.162,float32
+Flow Duration,-0.0,1.0,-2.061,0.124,1.756,float32
+Total Fwd Packets,-0.0,1.0,-0.899,-0.393,13.608,float32
+Total Backward Packets,-0.0,1.0,-1.269,-0.069,12.475,float32
+Total Length of Fwd Packets,-0.0,1.0,-1.908,0.043,4.586,float32
+Total Length of Bwd Packets,0.0,1.0,-1.389,0.22,5.174,float32
+Fwd Packet Length Min,0.0,1.0,-1.114,0.009,3.351,float32
+Fwd Packet Length Mean,0.0,1.0,-2.158,0.336,3.588,float32
+Fwd Packet Length Std,-0.0,1.0,-0.679,-0.679,3.265,float32
+Bwd Packet Length Min,0.0,1.0,-0.971,-0.096,2.477,float32
+Bwd Packet Length Std,-0.0,1.0,-0.577,-0.577,2.444,float32
+Flow Bytes/s,0.0,1.0,-5.204,0.048,2.751,float32
+Flow IAT Std,0.0,1.0,-1.107,-0.294,1.979,float32
+Flow IAT Min,-0.0,1.0,-1.714,-0.557,3.996,float32
+Fwd IAT Total,0.0,1.0,-0.924,-0.686,1.834,float32
+Fwd IAT Std,-0.0,1.0,-0.671,-0.671,2.301,float32
+Fwd IAT Min,0.0,1.0,-0.734,-0.375,4.085,float32
+Bwd IAT Total,-0.0,1.0,-0.717,-0.504,2.138,float32
+Bwd IAT Std,0.0,1.0,-0.568,-0.568,2.673,float32
+Bwd IAT Min,-0.0,1.0,-0.584,-0.378,4.955,float32
+Fwd PSH Flags,0.0,1.0,-0.262,-0.262,3.82,float32
+Fwd URG Flags,0.0,0.0,0.0,0.0,0.0,float32
+Fwd Header Length,-0.0,1.0,-25.029,-0.128,10.762,float32
+Bwd Header Length,-0.0,1.0,-12.549,0.053,6.654,float32
+Bwd Packets/s,0.0,1.0,-1.078,-0.161,2.861,float32
+Packet Length Mean,0.0,1.0,-2.056,0.296,2.411,float32
+Packet Length Std,-0.0,1.0,-1.411,0.113,2.37,float32
+FIN Flag Count,0.0,1.0,-0.153,-0.153,6.525,float32
+RST Flag Count,0.0,1.0,-0.012,-0.012,85.782,float32
+PSH Flag Count,0.0,1.0,-0.575,-0.575,1.738,float32
+ACK Flag Count,-0.0,1.0,-0.665,-0.665,1.504,float32
+URG Flag Count,-0.0,1.0,-0.369,-0.369,2.709,float32
+Down/Up Ratio,0.0,1.0,-1.257,0.739,12.251,float32
+Init_Win_bytes_forward,-0.0,1.0,-1.034,0.139,1.504,float32
+Init_Win_bytes_backward,-0.0,1.0,-0.776,-0.776,2.32,float32
+act_data_pkt_fwd,0.0,1.0,-0.975,-0.178,13.139,float32
+min_seg_size_forward,0.0,1.0,-74.965,0.766,5.461,float32
+Active Mean,0.0,1.0,-0.402,-0.402,4.02,float32
+Active Std,0.0,1.0,-0.294,-0.294,5.198,float32

@@ -1,0 +1,52 @@
+{
+  "stage": "clustering",
+  "created_utc": "2026-12-11T21:48:54+00:00",
+  "seed": 42,
+  "config_file": "C:\\Users\\MOHAMED\\Desktop\\Data Mining\\adaptive-nids\\configs\\config.yaml",
+  "software": {
+    "python": "3.10.8",
+    "platform": "Windows-10-10.0.19045-SP0",
+    "numpy": "2.2.6",
+    "pandas": "2.3.3",
+    "scipy": "1.15.3",
+    "sklearn": "1.7.2",
+    "pyarrow": "25.0.1",
+    "mlxtend": "0.23.4",
+    "matplotlib": "3.10.9",
+    "yaml": "6.0.4"
+  },
+  "params": {
+    "features": [
+      "FIN Flag Count",
+      "min_seg_size_forward",
+      "Fwd IAT Min",
+      "Bwd IAT Min",
+      "Bwd Packets/s",
+      "Down/Up Ratio",
+      "Fwd Packet Length Min",
+      "Flow Bytes/s",
+      "Packet Length Mean",
+      "Bwd IAT Std",
+      "URG Flag Count",
+      "Flow IAT Min",
+      "Fwd PSH Flags",
+      "Fwd URG Flags",
+      "RST Flag Count"
+    ],
+    "dbscan": {
+      "eps": 2.65663305643515,
+      "min_samples": 30,
+      "metric": "euclidean",
+      "n_clusters": 9,
+      "noise_share": 0.0033,
+      "largest_cluster_share": 0.8218666666666666
+    },
+    "agnes": {
+      "linkage": "ward",
+      "k": 20,
+      "silhouette": 0.3999788761138916,
+      "n_sample": 3000
+    },
+    "dbscan_sample_size": 30000
+  }
+}

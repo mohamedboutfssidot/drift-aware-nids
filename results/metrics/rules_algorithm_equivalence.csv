@@ -1,0 +1,3 @@
+algorithm,n_rows,n_itemsets,seconds,same_itemsets_as_apriori
+apriori,2000,1566,0.04146219999529421,True
+fpgrowth,2000,1566,11.867760900000576,True
