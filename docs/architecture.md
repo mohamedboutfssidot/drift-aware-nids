@@ -7,7 +7,8 @@
                 shared experiment sample  (seeded, window-stratified, roles: fit/calib/holdout/test)
                  │              │                         │
         [2 k-NN / LOF]   [3a clustering]          [3b association rules]
-   predictions.csv ──┐   assignments, profiles        rules.csv ◄── flagged flows of [2]
+   predictions.csv ──┐   assignments, profiles        rules.csv, emerging rules ◄── flagged flows of [2]
+                     │   + compare (algorithms, thresholds)
                      ▼
               [4 drift monitor] ── PSI/KS/JS per window vs current reference
                      │
@@ -24,8 +25,8 @@
 |---|---|---|---|
 | `preprocessing` | raw CSVs | frozen interface, report, dictionary | model fitting |
 | `anomaly_detection` | features + roles | `anomaly_predictions.csv`, grid, metrics | read labels before predictions are saved |
-| `clustering` | features | `cluster_assignments.csv`, profiles | name clusters from labels |
-| `association_rules` | features (+ flags of module 2) | `association_rules.csv` | claim causation |
+| `clustering` | features | `cluster_assignments.csv`, profiles, algorithm comparison (`clustering_algorithm_*.csv`) | name clusters from labels |
+| `association_rules` | features (+ flags of module 2) | `association_rules.csv`, `association_rules_emerging.csv`, sensitivity (`rules_*.csv`) | claim causation |
 | `drift_detection` | features, windows | monitor tables, update log, predictions | confirm concept drift |
 | `evaluation` | predictions + labels | metrics, figures, summary | train anything |
 

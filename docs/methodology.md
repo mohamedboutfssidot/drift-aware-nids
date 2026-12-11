@@ -24,16 +24,20 @@ Metrics: precision, recall, F1, FPR, PR-AUC (primary under imbalance), ROC-AUC (
 **Limits**: the threshold says nothing about recall; slow/low-volume attacks (infiltration, some web attacks, slowloris) can look normal in flow features.
 
 ## 3. Clustering (Member 3)
-* Feature subset: one representative per correlated group (max 15) - density methods degrade in high dimension and redundant features double-weight a behaviour.
-* **DBSCAN**: `min_samples = 2 * d` (Sander et al.), `eps` = elbow of the sorted k-distance curve; sensitivity grid around eps and min_samples to show stability.
-* **AGNES**: runs on a sample (O(n^2)); linkages ward/average/complete/single compared by silhouette and cophenetic correlation; solutions with one cluster > 90% are rejected (chaining).
-* Profiles use measured feature deviations; labels are compared **post hoc** (attack rate in noise vs clusters, purity, NMI, ARI).
+* Feature subset: one representative per correlated group (hierarchical clustering of 1-|corr|, max 15) - density methods degrade in high dimension and redundant features double-weight a behaviour. Checked with 10 and 20 features: same conclusions.
+* **DBSCAN**: `min_samples = 2 * d` (Sander et al.), `eps` = elbow of the sorted k-distance curve (2.657 on the real run); sensitivity grid (eps x 0.3 to 1.5, min_samples 10 to 100) to show stability.
+* **AGNES**: runs on a sample of 3,000 flows (O(n^2) memory); linkages ward/average/complete/single, k from 2 to 20, compared by silhouette and cophenetic correlation; solutions with one cluster >= 90% are rejected (chaining).
+* **Algorithm comparison** (`python nids.py compare clustering`): DBSCAN and AGNES are compared with k-means, Gaussian mixture and HDBSCAN on the same sample, 455 configurations in total (10, 15 and 20 features). Selection is label-free and fixed in advance: a configuration is valid if it has at least 2 clusters, a largest cluster under 90% and at most 30% noise; among valid ones the best has the highest *covered silhouette* = silhouette x (1 - noise share). The coverage factor was added after observing that DBSCAN could raise its silhouette by declaring more flows noise (no label involved; disclosed as a limit). Stability = mean ARI between two 80% subsamples (5 repeats).
+* Profiles use measured feature deviations; labels are compared **post hoc** (attack rate in noise vs clusters, purity against the all-normal baseline, NMI, ARI).
+* **Limits**: best settings sit at the edge of the grids (no natural number of clusters); with the elbow eps one cluster holds 82% of the sample; clusters do not follow attack families (NMI 0.09 to 0.21). See `docs/cluster_analysis.md`.
 
 ## 4. Association rules (Member 3)
-* Items = `feature=bin` from equal-frequency bins fitted on the reference window (3 bins; fewer for zero-inflated features).
-* Apriori (default) or FP-Growth - identical itemsets (tested). Apriori is the default because it was measured faster here: 27 items, rules of length <= 3. On 30 000 transactions: Apriori 0.15 s vs FP-Growth 48 s (mlxtend 0.23.4, pandas 2.3.3) and 0.08 s vs 0.16 s (mlxtend 0.25, pandas 3.0). Apriori on 120 000 transactions: 1.2 s. Set `association_rules.algorithm: fpgrowth` to compare.
-* Rule generation: single-item consequent, confidence >= 0.70, **lift >= 1.2**, no same-feature rules, redundant rules removed.
-* Emerging patterns: support among k-NN-flagged flows / support overall (growth rate) - flags are unsupervised.
+* Items = `feature=bin` from equal-frequency bins fitted on the reference window (3 bins; fewer for zero-inflated features). Real run: 12 features, 31 items, 100,000 transactions.
+* Apriori (default) or FP-Growth - identical itemsets (tested: 1,566 itemsets on 2,000 flows). Apriori is the default because it was measured faster here: rules of length <= 3. On 2,000 flows: Apriori 0.04 s vs FP-Growth 11.9 s; on 30 000 transactions: Apriori 0.15 s vs FP-Growth 48 s (mlxtend 0.23.4, pandas 2.3.3) and 0.08 s vs 0.16 s (mlxtend 0.25, pandas 3.0). Apriori on 120 000 transactions: 1.2 s. Set `association_rules.algorithm: fpgrowth` to compare.
+* Rule generation: single-item consequent, min support 0.05, confidence >= 0.70, **lift >= 1.2**, no same-feature rules, redundant rules removed (epsilon 0.01). Real run: 1,615 rules, 181 kept.
+* Emerging patterns: support among k-NN-flagged flows / support overall (growth rate), emerging if growth rate >= 1.5 (`emerging_growth_min`) - flags are unsupervised, no label used. Real run: 42 emerging rules.
+* Post hoc (labels read after the rules are fixed): attack rate among flows covered by the 50 best rules by lift 3.4% (base 12.1%); by emerging rules 22.2%. 78% of flows under emerging rules are normal: the rules describe what the detector flags, not attacks.
+* Sensitivity (`python nids.py compare rules`): 108 combinations of bins, support, confidence, lift and max length; enrichment of emerging rules (attack rate / base rate) has median 1.70 and is above 1 in 107 combinations. The growth-rate threshold itself was not varied.
 
 ## 5. Drift (Member 4)
 | Indicator | Threshold | Justification |
