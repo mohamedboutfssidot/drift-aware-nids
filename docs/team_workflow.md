@@ -18,8 +18,8 @@ Nov 28 methodology -> `docs/methodology.md` section 2. Dec 1 prototypes -> `dete
 `results/metrics/anomaly_detection_*.csv`. Dec 7 comparison + error analysis -> notebook 03. Dec 9 report section.
 
 ### 3. Mohamed Boutfsi - Clustering and rules (`src/clustering`, `src/association_rules`, notebooks 04-05)
-Nov 28 methodology -> sections 3-4. Dec 1 DBSCAN prototype, AGNES feasibility, transactions. Dec 4 DBSCAN/AGNES/FP-Growth results.
-Dec 7 cluster analysis + rules -> `results/tables/cluster_profiles.csv`, `association_rules.csv`. Dec 9 report section.
+Nov 28 methodology -> `docs/methodology.md` sections 3-4. Dec 1 DBSCAN prototype, AGNES feasibility, transactions. Dec 4 DBSCAN/AGNES results and Apriori rules (FP-Growth compared; Apriori kept, identical itemsets and much faster).
+Dec 7 cluster analysis + rules + algorithm and threshold comparison (`python nids.py compare`) -> `results/tables/cluster_profiles.csv`, `association_rules.csv`, `association_rules_emerging.csv`, `results/metrics/clustering_algorithm_*.csv`, `rules_*.csv`, `docs/cluster_analysis.md`. Dec 9 executed notebooks 04-05 and report section.
 
 ### 4. Lahsen Oufkir - Drift and integration (`src/drift_detection`, `src/evaluation`, notebooks 06-07)
 Nov 28 protocol -> section 5-7. Dec 1 monitor + threshold justification. Dec 4 static vs adaptive prototype.
